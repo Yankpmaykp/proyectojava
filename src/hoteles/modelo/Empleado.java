@@ -1,10 +1,30 @@
 package hoteles.modelo;
 
-/** Miembro del personal del hotel que utiliza la aplicación. */
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+/** Miembro del personal del hotel que utiliza la aplicación. Entidad JPA de la tabla {@code empleado}. */
+@Entity
+@Table(name = "empleado")
+@AttributeOverride(name = "id", column = @Column(name = "id_empleado"))
 public class Empleado extends Persona {
 
+    @Column(nullable = false, length = 30)
     private String usuario;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private RolEmpleado rol;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_hotel")
     private Hotel hotel;
 
     public Empleado() {

@@ -1,8 +1,9 @@
 package hoteles.modelo;
 
 import hoteles.modelo.dao.DAOFactory;
-import hoteles.util.ConexionBD;
 import hoteles.util.EjecutorScript;
+import hoteles.util.JPAUtil;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.time.LocalDate;
@@ -28,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pruebas de integración de la capa de modelo contra MySQL real, en una base de datos aparte
+ * Pruebas de integración de la capa de modelo (JPA/Hibernate) contra MySQL real, en una base de datos aparte
  * ({@code hoteles_test}) que se recrea con el mismo script del proyecto, para no tocar los datos
  * de la aplicación. Servidor: propiedad {@code -Dtest.db.host=localhost:3306} (valor por defecto).
  */
@@ -50,23 +52,33 @@ class DatosTest {
         System.setProperty("db.url", "jdbc:mysql://" + host + "/hoteles_test" + PARAMETROS);
         String script = Files.readString(Path.of("sql/01_schema.sql"), StandardCharsets.UTF_8)
                 .replaceAll("\\bhoteles\\b", "hoteles_test");
-        try (Connection con = ConexionBD.getConexion("jdbc:mysql://" + host + "/" + PARAMETROS,
+        try (Connection con = DriverManager.getConnection("jdbc:mysql://" + host + "/" + PARAMETROS,
                 "hoteles_app", "hoteles_app_2026")) {
             // El usuario de la aplicación ya existe: se omiten las sentencias de usuarios y permisos.
             EjecutorScript.ejecutar(con, script, s -> !s.startsWith("CREATE USER") && !s.startsWith("GRANT"));
         }
     }
 
+    @AfterAll
+    static void cerrarJpa() {
+        JPAUtil.cerrar();
+    }
+
+    /** Conexión JDBC directa, solo para comprobar lo que realmente ha quedado en las tablas. */
+    private static Connection conexion() throws Exception {
+        return DriverManager.getConnection(System.getProperty("db.url"), "hoteles_app", "hoteles_app_2026");
+    }
+
     @BeforeEach
     void preparar() throws Exception {
-        try (Connection con = ConexionBD.getConexion(); Statement st = con.createStatement()) {
+        try (Connection con = conexion(); Statement st = con.createStatement()) {
             st.execute("DELETE FROM linea_reserva");
             st.execute("DELETE FROM reserva");
             st.execute("DELETE FROM habitacion");
             st.execute("DELETE FROM cliente");
             st.execute("DELETE FROM hotel");
         }
-        datos = new Datos(DAOFactory.getDAOFactory("MYSQL"));
+        datos = new Datos(DAOFactory.getDAOFactory("JPA"));
         hotelId = datos.altaHotel("Hotel Test", "Calle 1", "Valencia", "960000000", "test@hotel.com", 3).getId();
         habitacionId = datos.altaHabitacion(hotelId, "101", 1, CategoriaHabitacion.DOBLE,
                 new BigDecimal("80.00")).getId();
@@ -74,7 +86,7 @@ class DatosTest {
     }
 
     private int contar(String tabla) throws Exception {
-        try (Connection con = ConexionBD.getConexion(); Statement st = con.createStatement();
+        try (Connection con = conexion(); Statement st = con.createStatement();
              ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM " + tabla)) {
             rs.next();
             return rs.getInt(1);
@@ -216,6 +228,66 @@ class DatosTest {
 
         assertEquals(1, exitos);
         assertEquals(1, contar("reserva"));
+    }
+
+    // ------------------------------------------------------------------ mapeo ORM
+
+    @Test
+    void elPrecioDeLaLineaQuedaCongeladoEnLaBaseDeDatos() throws Exception {
+        Reserva reserva = datos.crearReserva(clienteId, hotelId, DIA_1, DIA_5, 2, List.of(habitacionId));
+        try (Connection con = conexion(); Statement st = con.createStatement()) {
+            st.execute("UPDATE habitacion SET precio_noche = 999.00");   // cambio de tarifa posterior
+        }
+
+        Reserva leida = datos.obtenerReserva(reserva.getId());
+
+        assertEquals(0, new BigDecimal("320.00").compareTo(leida.calcularImporte()));
+    }
+
+    @Test
+    void enumsYFechasSeGuardanConLosTiposDeLaTabla() throws Exception {
+        Reserva reserva = datos.crearReserva(clienteId, hotelId, DIA_1, DIA_5, 2, List.of(habitacionId));
+
+        try (Connection con = conexion(); Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("SELECT estado, fecha_entrada FROM reserva WHERE id_reserva = "
+                     + reserva.getId())) {
+            assertTrue(rs.next());
+            assertEquals("CONFIRMADA", rs.getString("estado"));
+            assertEquals(DIA_1, rs.getObject("fecha_entrada", LocalDate.class));
+        }
+        try (Connection con = conexion(); Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("SELECT categoria FROM habitacion WHERE id_habitacion = "
+                     + habitacionId)) {
+            assertTrue(rs.next());
+            assertEquals("DOBLE", rs.getString("categoria"));
+        }
+    }
+
+    @Test
+    void elHotelSeCargaConSusHabitacionesYLaRelacionInversa() throws HotelesException {
+        datos.altaHabitacion(hotelId, "102", 1, CategoriaHabitacion.SUITE, new BigDecimal("150.00"));
+
+        Hotel hotel = datos.obtenerHotel(hotelId);
+
+        assertEquals(2, hotel.getHabitaciones().size());
+        assertEquals(hotelId, hotel.getHabitaciones().get(1).getHotel().getId());
+    }
+
+    @Test
+    void rechazaHabitacionConNumeroRepetidoEnElMismoHotel() {
+        assertThrows(ElementoDuplicadoException.class, () ->
+                datos.altaHabitacion(hotelId, "101", 2, CategoriaHabitacion.SUITE, new BigDecimal("150.00")));
+    }
+
+    @Test
+    void lasHabitacionesDisponiblesExcluyenLasOcupadas() throws HotelesException {
+        datos.altaHabitacion(hotelId, "102", 1, CategoriaHabitacion.INDIVIDUAL, new BigDecimal("50.00"));
+        datos.crearReserva(clienteId, hotelId, DIA_1, DIA_5, 2, List.of(habitacionId));
+
+        List<Habitacion> libres = datos.habitacionesDisponibles(hotelId, DIA_1, DIA_5, 0);
+
+        assertEquals(1, libres.size());
+        assertEquals("102", libres.get(0).getNumero());
     }
 
     // ------------------------------------------------------------------ clientes y seguridad

@@ -1,7 +1,6 @@
 -- =====================================================================
---  Datos de ejemplo (los mismos que usaba el Producto 2 en memoria).
+--  Datos de ejemplo (los mismos de los productos anteriores).
 --  Ejecución:  mysql -u root -p < sql/02_datos_demo.sql
---  Las reservas se crean con los procedimientos almacenados, igual que la aplicación.
 -- =====================================================================
 USE hoteles;
 
@@ -28,10 +27,9 @@ INSERT INTO empleado (dni, nombre, apellidos, email, telefono, usuario, rol, id_
     ('99887766D', 'Elena',  'Ruiz Prado', 'elena.ruiz@cadena.com',  '600999000', 'eruiz',  'RECEPCIONISTA', 1);
 
 -- Reserva de Ana en el Mediterráneo (habitaciones 101 y 102) y de Luis en el Castilla (habitación 10).
-START TRANSACTION;
-CALL sp_crear_reserva(1, 1, CURDATE() + INTERVAL 10 DAY, CURDATE() + INTERVAL 13 DAY, 3, @reserva1);
-CALL sp_agregar_linea_reserva(@reserva1, 2);
-CALL sp_agregar_linea_reserva(@reserva1, 1);
-CALL sp_crear_reserva(2, 2, CURDATE() + INTERVAL 20 DAY, CURDATE() + INTERVAL 22 DAY, 2, @reserva2);
-CALL sp_agregar_linea_reserva(@reserva2, 5);
-COMMIT;
+-- Las líneas guardan el precio por noche vigente al reservar.
+INSERT INTO reserva (id_cliente, id_hotel, fecha_entrada, fecha_salida, num_personas, estado) VALUES
+    (1, 1, CURDATE() + INTERVAL 10 DAY, CURDATE() + INTERVAL 13 DAY, 3, 'CONFIRMADA'),
+    (2, 2, CURDATE() + INTERVAL 20 DAY, CURDATE() + INTERVAL 22 DAY, 2, 'CONFIRMADA');
+INSERT INTO linea_reserva (id_reserva, id_habitacion, precio_noche) VALUES
+    (1, 2, 80.00), (1, 1, 55.00), (2, 5, 120.00);

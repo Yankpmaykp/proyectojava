@@ -1,5 +1,23 @@
 package hoteles.modelo;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -10,17 +28,45 @@ import java.util.List;
 /**
  * Reserva de un cliente en un hotel para un intervalo de fechas.
  * Se compone de una o varias líneas (una por habitación reservada).
+ * <p>
+ * Entidad JPA de la tabla {@code reserva}; las líneas son una composición (cascade + orphanRemoval).
  */
+@Entity
+@Table(name = "reserva")
 public class Reserva implements Identificable, Validable {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_reserva")
     private int id;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_cliente", nullable = false)
     private Cliente cliente;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_hotel", nullable = false)
     private Hotel hotel;
+
+    @Column(name = "fecha_entrada", nullable = false)
     private LocalDate fechaEntrada;
+
+    @Column(name = "fecha_salida", nullable = false)
     private LocalDate fechaSalida;
+
+    @JdbcTypeCode(SqlTypes.TINYINT)   // la columna es TINYINT
+    @Column(name = "num_personas", nullable = false)
     private int numPersonas;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private EstadoReserva estado = EstadoReserva.PENDIENTE;
+
+    @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "reserva", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("id.idHabitacion")
     private List<LineaReserva> lineas = new ArrayList<>();
 
     public Reserva() {
@@ -37,7 +83,9 @@ public class Reserva implements Identificable, Validable {
     }
 
     public void addHabitacion(Habitacion habitacion) {
-        lineas.add(new LineaReserva(habitacion));
+        LineaReserva linea = new LineaReserva(habitacion);
+        linea.setReserva(this);
+        lineas.add(linea);
     }
 
     public long getNumNoches() {

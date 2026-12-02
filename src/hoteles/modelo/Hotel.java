@@ -1,18 +1,59 @@
 package hoteles.modelo;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.util.ArrayList;
 import java.util.List;
 
-/** Hotel de la cadena. Es el propietario (composición) de sus habitaciones. */
+/**
+ * Hotel de la cadena. Es el propietario (composición) de sus habitaciones.
+ * Entidad JPA de la tabla {@code hotel}; la composición se mapea con {@code cascade = ALL} y
+ * {@code orphanRemoval}: las habitaciones nacen y mueren con su hotel.
+ */
+@Entity
+@Table(name = "hotel")
 public class Hotel implements Identificable, Validable {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_hotel")
     private int id;
+
+    @Column(nullable = false, length = 100)
     private String nombre;
+
+    @Column(length = 150)
     private String direccion;
+
+    @Column(nullable = false, length = 80)
     private String ciudad;
+
+    @Column(length = 20)
     private String telefono;
+
+    @Column(length = 100)
     private String email;
+
+    @JdbcTypeCode(SqlTypes.TINYINT)   // la columna es TINYINT
+    @Column(nullable = false)
     private int estrellas;
+
+    // EAGER: las entidades se usan fuera de la sesión (una sesión por operación), así que la
+    // colección tiene que estar cargada cuando se cierra el EntityManager.
+    @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("id")
     private List<Habitacion> habitaciones = new ArrayList<>();
 
     public Hotel() {

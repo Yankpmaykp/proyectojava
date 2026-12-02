@@ -1,11 +1,22 @@
 package hoteles.modelo;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
 import java.time.LocalDate;
 
-/** Cliente de la cadena hotelera: persona que realiza reservas. */
+/** Cliente de la cadena hotelera: persona que realiza reservas. Entidad JPA de la tabla {@code cliente}. */
+@Entity
+@Table(name = "cliente")
+@AttributeOverride(name = "id", column = @Column(name = "id_cliente"))
 public class Cliente extends Persona {
 
+    @Column(length = 150)
     private String direccion;
+
+    @Column(name = "fecha_registro", nullable = false)
     private LocalDate fechaRegistro;
 
     public Cliente() {

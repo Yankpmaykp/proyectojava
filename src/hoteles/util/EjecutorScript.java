@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -76,7 +77,7 @@ public final class EjecutorScript {
             System.err.println("Uso: EjecutorScript <url> <usuario> <password> <script.sql>...");
             System.exit(1);
         }
-        try (Connection con = ConexionBD.getConexion(args[0], args[1], args[2])) {
+        try (Connection con = DriverManager.getConnection(args[0], args[1], args[2])) {
             for (int i = 3; i < args.length; i++) {
                 System.out.println("Ejecutando " + args[i] + " ...");
                 try {

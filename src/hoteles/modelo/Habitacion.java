@@ -1,15 +1,54 @@
 package hoteles.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.math.BigDecimal;
 
-/** Habitación de un hotel. Su capacidad viene determinada por la categoría. */
+/**
+ * Habitación de un hotel. Su capacidad viene determinada por la categoría.
+ * Entidad JPA de la tabla {@code habitacion}; es el lado propietario de la relación con {@link Hotel}.
+ */
+@Entity
+@Table(name = "habitacion", uniqueConstraints = @UniqueConstraint(columnNames = {"id_hotel", "numero"}))
 public class Habitacion implements Identificable, Validable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_habitacion")
     private int id;
+
+    @Column(nullable = false, length = 10)
     private String numero;
+
+    @JdbcTypeCode(SqlTypes.SMALLINT)   // la columna es SMALLINT
+    @Column(nullable = false)
     private int planta;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private CategoriaHabitacion categoria;
+
+    @Column(name = "precio_noche", nullable = false, precision = 8, scale = 2)
     private BigDecimal precioNoche;
+
+    @Column(name = "en_servicio", nullable = false)
     private boolean enServicio = true;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_hotel", nullable = false)
     private Hotel hotel;
 
     public Habitacion() {

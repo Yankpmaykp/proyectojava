@@ -1,4 +1,4 @@
-package hoteles.modelo.dao.mysql;
+package hoteles.modelo.dao.jpa;
 
 import hoteles.modelo.dao.ClienteDAO;
 import hoteles.modelo.dao.DAOFactory;
@@ -6,26 +6,26 @@ import hoteles.modelo.dao.HabitacionDAO;
 import hoteles.modelo.dao.HotelDAO;
 import hoteles.modelo.dao.ReservaDAO;
 
-/** Factoría concreta que crea los DAOs que trabajan contra MySQL mediante JDBC. */
-public class MySQLDAOFactory extends DAOFactory {
+/** Factoría concreta que crea los DAOs que persisten las entidades mediante JPA (Hibernate + MySQL). */
+public class JPADAOFactory extends DAOFactory {
 
     @Override
     public ClienteDAO getClienteDAO() {
-        return new ClienteDAOMySQL();
+        return new ClienteDAOJPA();
     }
 
     @Override
     public HotelDAO getHotelDAO() {
-        return new HotelDAOMySQL();
+        return new HotelDAOJPA();
     }
 
     @Override
     public HabitacionDAO getHabitacionDAO() {
-        return new HabitacionDAOMySQL();
+        return new HabitacionDAOJPA();
     }
 
     @Override
     public ReservaDAO getReservaDAO() {
-        return new ReservaDAOMySQL();
+        return new ReservaDAOJPA();
     }
 }

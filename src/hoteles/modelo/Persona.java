@@ -1,21 +1,44 @@
 package hoteles.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+
 import java.util.regex.Pattern;
 
 /**
  * Superclase abstracta con los datos comunes a cualquier persona del sistema
  * (clientes y empleados). No tiene sentido instanciar una "persona" genérica.
+ * <p>
+ * Mapeo ORM: {@link MappedSuperclass} (no tiene tabla propia). Sus atributos se heredan como
+ * columnas de la tabla de cada subclase concreta (estrategia "una tabla por clase concreta") y
+ * cada subclase renombra la columna del identificador con {@code @AttributeOverride}.
  */
+@MappedSuperclass
 public abstract class Persona implements Identificable, Validable {
 
     private static final Pattern PATRON_EMAIL =
             Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)*\\.[A-Za-z]{2,}$");
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)   // AUTO_INCREMENT de MySQL
     protected int id;
+
+    @Column(nullable = false, length = 15)
     protected String dni;
+
+    @Column(nullable = false, length = 60)
     protected String nombre;
+
+    @Column(nullable = false, length = 100)
     protected String apellidos;
+
+    @Column(nullable = false, length = 100)
     protected String email;
+
+    @Column(length = 20)
     protected String telefono;
 
     protected Persona() {

@@ -1,7 +1,7 @@
 package hoteles.modelo.dao;
 
 import hoteles.modelo.HotelesException;
-import hoteles.modelo.dao.mysql.MySQLDAOFactory;
+import hoteles.modelo.dao.jpa.JPADAOFactory;
 
 /**
  * Patrón Factory (Abstract Factory) para obtener los DAOs sin conocer el motor de base de datos.
@@ -18,10 +18,10 @@ public abstract class DAOFactory {
 
     public abstract ReservaDAO getReservaDAO();
 
-    /** Devuelve la factoría del tipo de almacén indicado (p. ej. "MYSQL"). */
+    /** Devuelve la factoría del tipo de almacén indicado (hoy solo "JPA": Hibernate sobre MySQL). */
     public static DAOFactory getDAOFactory(String tipo) throws HotelesException {
-        if (tipo != null && tipo.trim().equalsIgnoreCase("MYSQL")) {
-            return new MySQLDAOFactory();
+        if (tipo != null && tipo.trim().equalsIgnoreCase("JPA")) {
+            return new JPADAOFactory();
         }
         throw new HotelesException("Tipo de almacén de datos no soportado: " + tipo);
     }

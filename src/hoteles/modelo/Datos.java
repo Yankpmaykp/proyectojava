@@ -16,12 +16,12 @@ import java.util.Map;
 /**
  * Fachada del modelo: contiene las reglas de negocio y delega la persistencia en los DAOs.
  * <p>
- * En el Producto 2 esta clase guardaba los datos en colecciones en memoria; ahora solo conoce las
- * interfaces DAO obtenidas de una {@link DAOFactory}, de modo que el controlador y la vista no
- * cambian y el motor de base de datos puede sustituirse sin tocar esta clase.
+ * Esta clase solo conoce las interfaces DAO obtenidas de una {@link DAOFactory}; no sabe si la
+ * persistencia es en memoria, JDBC o un ORM, así que pasar del Producto 3 (JDBC) al Producto 4
+ * (JPA/Hibernate) no ha exigido cambiar ni el controlador ni la vista.
  * Las comprobaciones que dependen del estado compartido de la BD (solapamiento de reservas,
- * estado de la reserva) se repiten en los procedimientos almacenados, dentro de una transacción,
- * porque es el único sitio donde son seguras frente a accesos simultáneos.
+ * estado de la reserva) se repiten en los DAOs JPA, dentro de una transacción con bloqueo de
+ * filas, porque es el único sitio donde son seguras frente a accesos simultáneos.
  */
 public class Datos {
 
