@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hoteles.vista.VistaHoteles" styleClass="panel">
+    <HBox spacing="8">
+        <TextField fx:id="ciudad" promptText="Ciudad" prefWidth="220" onAction="#buscar"/>
+        <Button fx:id="btnBuscarCiudad" text="Buscar por ciudad" onAction="#buscar"/>
+        <Button fx:id="btnTodosHoteles" text="Ver todos" onAction="#verTodos"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="nuevoHotel" text="Nuevo hotel..." styleClass="principal" onAction="#nuevoHotel"/>
+    </HBox>
+    <TableView fx:id="tablaHoteles" prefHeight="180"/>
+    <Label fx:id="tituloHabitaciones" styleClass="titulo"/>
+    <FlowPane hgap="8" vgap="6" rowValignment="CENTER">
+        <Label text="Categoría"/>
+        <ComboBox fx:id="categoria" onAction="#verHabitaciones"/>
+        <Separator orientation="VERTICAL"/>
+        <Label text="Entrada"/> <DatePicker fx:id="entrada" prefWidth="120"/>
+        <Label text="Salida"/>  <DatePicker fx:id="salida" prefWidth="120"/>
+        <Label text="Personas (0 = todas)"/>
+        <Spinner fx:id="personas" prefWidth="65">
+            <valueFactory><SpinnerValueFactory.IntegerSpinnerValueFactory min="0" max="4" initialValue="0"/></valueFactory>
+        </Spinner>
+        <Button fx:id="disponibles" text="Ver disponibles" onAction="#verDisponibles"/>
+        <Button fx:id="nuevaHabitacion" text="Nueva habitación..." onAction="#nuevaHabitacion"/>
+    </FlowPane>
+    <HBox spacing="8" VBox.vgrow="ALWAYS">
+        <TableView fx:id="tablaHabitaciones" HBox.hgrow="ALWAYS">
+            <placeholder><Label text="Sin habitaciones"/></placeholder>
+        </TableView>
+        <TableView fx:id="tablaCategorias" prefWidth="215" minWidth="215"/>
+    </HBox>
+</VBox>

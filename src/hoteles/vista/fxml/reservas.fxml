@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hoteles.vista.VistaReservas">
+    <top>
+        <FlowPane hgap="8" vgap="6" styleClass="panel">
+            <ComboBox fx:id="cliente" promptText="Cualquier cliente" prefWidth="170"/>
+            <ComboBox fx:id="hotel" promptText="Cualquier hotel" prefWidth="180"/>
+            <DatePicker fx:id="desde" promptText="Entrada desde" prefWidth="135"/>
+            <DatePicker fx:id="hasta" promptText="Salida hasta" prefWidth="135"/>
+            <ComboBox fx:id="estado" promptText="Cualquier estado" prefWidth="150"/>
+            <Button fx:id="btnFiltrar" text="Consultar" onAction="#filtrar"/>
+            <Button fx:id="btnLimpiar" text="Limpiar" onAction="#limpiar"/>
+        </FlowPane>
+    </top>
+    <center>
+        <VBox styleClass="panel">
+            <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="Ninguna reserva cumple los criterios"/></placeholder>
+            </TableView>
+            <Label text="Detalle de la reserva seleccionada" styleClass="titulo"/>
+            <TextArea fx:id="detalle" editable="false" prefRowCount="5"/>
+            <HBox spacing="8">
+                <Button fx:id="nueva" text="Nueva reserva..." styleClass="principal" onAction="#nueva"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="modificar" text="Modificar..." onAction="#modificar"/>
+                <Button fx:id="finalizar" text="Finalizar" onAction="#finalizar"/>
+                <Button fx:id="cancelar" text="Cancelar reserva" styleClass="peligro" onAction="#cancelar"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

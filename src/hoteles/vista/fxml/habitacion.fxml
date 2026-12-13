@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<GridPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hoteles.vista.FormularioHabitacion" styleClass="formulario">
+    <Label text="Hotel" GridPane.rowIndex="0"/>
+    <Label fx:id="nombreHotel" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="titulo"/>
+    <Label text="Número" GridPane.rowIndex="1"/>
+    <TextField fx:id="numero" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="220"/>
+    <Label text="Planta" GridPane.rowIndex="2"/>
+    <Spinner fx:id="planta" GridPane.rowIndex="2" GridPane.columnIndex="1"><valueFactory><SpinnerValueFactory.IntegerSpinnerValueFactory min="-2" max="60" initialValue="1"/></valueFactory></Spinner>
+    <Label text="Categoría" GridPane.rowIndex="3"/>
+    <ComboBox fx:id="categoria" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+    <Label text="Precio por noche (€)" GridPane.rowIndex="4"/>
+    <TextField fx:id="precio" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+</GridPane>

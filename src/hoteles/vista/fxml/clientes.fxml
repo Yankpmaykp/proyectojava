@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hoteles.vista.VistaClientes">
+    <center>
+        <VBox styleClass="panel">
+            <HBox spacing="8">
+                <TextField fx:id="busqueda" promptText="Nombre o apellido" prefWidth="260" onAction="#buscar"/>
+                <Button fx:id="btnBuscar" text="Buscar" onAction="#buscar"/>
+                <Button fx:id="btnTodos" text="Ver todos" onAction="#verTodos"/>
+            </HBox>
+            <TableView fx:id="tabla" VBox.vgrow="ALWAYS"/>
+            <Label fx:id="tituloReservas" styleClass="titulo"/>
+            <TableView fx:id="tablaReservas" prefHeight="170">
+                <placeholder><Label text="Sin reservas"/></placeholder>
+            </TableView>
+        </VBox>
+    </center>
+    <right>
+        <VBox styleClass="panel" prefWidth="330">
+            <Label fx:id="tituloFicha" styleClass="titulo"/>
+            <GridPane styleClass="formulario">
+                <columnConstraints><ColumnConstraints minWidth="70"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+                <Label text="DNI" GridPane.rowIndex="0"/> <TextField fx:id="dni" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Nombre" GridPane.rowIndex="1"/> <TextField fx:id="nombre" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Apellidos" GridPane.rowIndex="2"/> <TextField fx:id="apellidos" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Email" GridPane.rowIndex="3"/> <TextField fx:id="email" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Teléfono" GridPane.rowIndex="4"/> <TextField fx:id="telefono" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Dirección" GridPane.rowIndex="5"/> <TextField fx:id="direccion" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            </GridPane>
+            <HBox spacing="8">
+                <Button fx:id="guardar" styleClass="principal" onAction="#guardar"/>
+                <Button fx:id="btnNuevo" text="Nuevo" onAction="#nuevo"/>
+                <Button fx:id="eliminar" text="Eliminar" styleClass="peligro" onAction="#eliminar"/>
+            </HBox>
+        </VBox>
+    </right>
+</BorderPane>

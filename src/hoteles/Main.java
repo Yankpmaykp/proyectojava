@@ -7,28 +7,41 @@ import hoteles.modelo.Datos;
 import hoteles.modelo.HotelesException;
 import hoteles.modelo.dao.DAOFactory;
 import hoteles.util.JPAUtil;
+import hoteles.vista.Dialogos;
 import hoteles.vista.VistaPrincipal;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.stage.Stage;
+
+import java.util.Locale;
 
 /**
- * Punto de entrada: arranca JPA (comprueba la conexión con la base de datos), obtiene la factoría
- * de DAOs, crea el modelo, los controladores y la vista y lanza el menú.
+ * Punto de entrada de la aplicación de escritorio: arranca JPA (comprueba la conexión con la base
+ * de datos), crea el modelo y los controladores y abre la ventana principal.
  */
-public class Main {
+public class Main extends Application {
 
-    public static void main(String[] args) {
+    @Override
+    public void start(Stage ventana) {
         try {
             JPAUtil.getEntityManagerFactory();
-            System.out.println("Conectado a " + JPAUtil.getUrl().split("[?]")[0] + " (JPA/Hibernate)");
-            DAOFactory factoria = DAOFactory.getDAOFactory(JPAUtil.getTipo());
-            Datos datos = new Datos(factoria);
-            new VistaPrincipal(new ClienteController(datos), new HotelController(datos),
-                    new ReservaController(datos)).iniciar();
+            Datos datos = new Datos(DAOFactory.getDAOFactory(JPAUtil.getTipo()));
+            VistaPrincipal.abrir(ventana, new ClienteController(datos), new HotelController(datos),
+                    new ReservaController(datos));
         } catch (HotelesException e) {
-            System.err.println("ERROR: " + e.getMessage());
-            System.err.println("Cree la base de datos con crear_bd.bat y revise db.properties.");
-            System.exit(1);
-        } finally {
-            JPAUtil.cerrar();   // cierra el pool de conexiones
+            Dialogos.error(e.getMessage() + "\n\nCree la base de datos con crear_bd.bat y revise db.properties.");
+            Platform.exit();
         }
+    }
+
+    /** JavaFX lo llama al cerrar la aplicación: se libera el pool de conexiones. */
+    @Override
+    public void stop() {
+        JPAUtil.cerrar();
+    }
+
+    public static void main(String[] args) {
+        Locale.setDefault(Locale.forLanguageTag("es-ES"));   // textos de diálogos y calendarios en español
+        launch(args);
     }
 }

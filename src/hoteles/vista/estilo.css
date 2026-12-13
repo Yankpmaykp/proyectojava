@@ -1,0 +1,9 @@
+.root { -fx-font-size: 13px; -fx-accent: #1f6f8b; -fx-focus-color: #1f6f8b; }
+.cabecera { -fx-background-color: #14495c; -fx-padding: 10 16; }
+.cabecera .label { -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; }
+.titulo { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #14495c; }
+.principal { -fx-base: #cfe3ea; -fx-font-weight: bold; }
+.peligro { -fx-text-fill: #a32020; }
+.barra-estado { -fx-padding: 4 10; -fx-background-color: #e4eaed; }
+.panel { -fx-padding: 10; -fx-spacing: 8; }
+.formulario { -fx-hgap: 10; -fx-vgap: 8; -fx-padding: 6; }

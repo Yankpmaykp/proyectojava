@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hoteles.vista.VistaPrincipal">
+    <top>
+        <VBox>
+            <MenuBar>
+                <Menu text="_Archivo" fx:id="menuArchivo">
+                    <MenuItem text="Actualizar" accelerator="F5" onAction="#actualizar"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Salir" accelerator="Shortcut+Q" onAction="#salir"/>
+                </Menu>
+                <Menu text="A_yuda">
+                    <MenuItem text="Acerca de" onAction="#acercaDe"/>
+                </Menu>
+            </MenuBar>
+            <HBox styleClass="cabecera"><Label text="Cadena de hoteles"/></HBox>
+        </VBox>
+    </top>
+    <center>
+        <TabPane fx:id="pestanas" tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Clientes"><fx:include fx:id="clientes" source="clientes.fxml"/></Tab>
+            <Tab text="Hoteles y habitaciones"><fx:include fx:id="hoteles" source="hoteles.fxml"/></Tab>
+            <Tab text="Reservas"><fx:include fx:id="reservas" source="reservas.fxml"/></Tab>
+        </TabPane>
+    </center>
+    <bottom>
+        <HBox styleClass="barra-estado" spacing="8" alignment="CENTER_LEFT">
+            <ProgressIndicator fx:id="progreso" prefWidth="16" prefHeight="16"/>
+            <Label fx:id="estado"/>
+        </HBox>
+    </bottom>
+</BorderPane>
