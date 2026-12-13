@@ -58,4 +58,14 @@ public class ClienteController {
         }
         return lineas;
     }
+
+    // ------------------------------------------------------------------ consultas para tablas (vista JavaFX)
+
+    /** Clientes como filas; con texto vacío o nulo devuelve todos. */
+    public List<ClienteFila> filasClientes(String texto) throws HotelesException {
+        List<Cliente> clientes = texto == null || texto.isBlank()
+                ? datos.listarClientes() : datos.buscarClientes(texto);
+        return clientes.stream().map(c -> new ClienteFila(c.getId(), c.getDni(), c.getNombre(),
+                c.getApellidos(), c.getEmail(), c.getTelefono(), c.getDireccion())).toList();
+    }
 }

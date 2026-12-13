@@ -1,5 +1,6 @@
 package hoteles.controlador;
 
+import hoteles.modelo.Habitacion;
 import hoteles.modelo.CategoriaHabitacion;
 import hoteles.modelo.Datos;
 import hoteles.modelo.Hotel;
@@ -95,5 +96,40 @@ public class HotelController {
             lineas.add(formatoHotel(h));
         }
         return lineas;
+    }
+
+    // ------------------------------------------------------------------ consultas para tablas (vista JavaFX)
+
+    /** Hoteles como filas; con ciudad vacía o nula devuelve todos. */
+    public List<HotelFila> filasHoteles(String ciudad) throws HotelesException {
+        List<Hotel> hoteles = ciudad == null || ciudad.isBlank()
+                ? datos.listarHoteles() : datos.buscarHotelesPorCiudad(ciudad);
+        return hoteles.stream().map(h -> new HotelFila(h.getId(), h.getNombre(), h.getCiudad(),
+                h.getDireccion(), h.getTelefono(), h.getEmail(), h.getEstrellas(),
+                h.getNumHabitaciones())).toList();
+    }
+
+    /** Habitaciones del hotel; con categoría vacía o nula devuelve todas. */
+    public List<HabitacionFila> filasHabitaciones(int hotelId, String categoria) throws HotelesException {
+        return filas(categoria == null || categoria.isBlank()
+                ? datos.habitacionesDeHotel(hotelId)
+                : datos.habitacionesPorCategoria(hotelId, parseCategoria(categoria)));
+    }
+
+    public List<HabitacionFila> filasDisponibles(int hotelId, LocalDate entrada, LocalDate salida,
+                                                 int numPersonas) throws HotelesException {
+        return filas(datos.habitacionesDisponibles(hotelId, entrada, salida, numPersonas));
+    }
+
+    public List<CategoriaFila> filasCategorias(int hotelId) throws HotelesException {
+        return datos.contarHabitacionesPorCategoria(hotelId).entrySet().stream()
+                .map(e -> new CategoriaFila(e.getKey().name(), e.getKey().getCapacidadMaxima(), e.getValue()))
+                .toList();
+    }
+
+    private static List<HabitacionFila> filas(List<Habitacion> habitaciones) {
+        return habitaciones.stream().map(h -> new HabitacionFila(h.getId(), h.getNumero(), h.getPlanta(),
+                h.getCategoria().name(), h.getCapacidad(), Formato.dinero(h.getPrecioNoche()),
+                h.isEnServicio())).toList();
     }
 }

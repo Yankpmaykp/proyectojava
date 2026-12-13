@@ -101,4 +101,17 @@ public class ReservaController {
         }
         return sb.toString();
     }
+
+    // ------------------------------------------------------------------ consultas para tablas (vista JavaFX)
+
+    /** Igual que {@link #buscarReservas} pero devolviendo filas. */
+    public List<ReservaFila> filasReservas(Integer clienteId, Integer hotelId, LocalDate entradaDesde,
+                                           LocalDate salidaHasta, String estado) throws HotelesException {
+        return datos.buscarReservas(clienteId, hotelId, entradaDesde, salidaHasta, parseEstado(estado))
+                .stream().map(r -> new ReservaFila(r.getId(), r.getCliente().getId(),
+                        r.getCliente().getNombreCompleto(), r.getHotel().getNombre(), r.getFechaEntrada(),
+                        r.getFechaSalida(), r.getNumNoches(), r.getNumPersonas(), r.getEstado().name(),
+                        Formato.dinero(r.calcularImporte())))
+                .toList();
+    }
 }
